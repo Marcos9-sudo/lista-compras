@@ -1,6 +1,6 @@
 // Service worker: deja la app funcionando sin internet.
 // Si cambias index.html, sube el número de VERSION para que los celulares se actualicen.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'lista-compras-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
