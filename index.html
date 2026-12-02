@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lista de compras</title>
+<meta name="description" content="Tu lista de compras: agrega productos, táchalos y envíala por WhatsApp.">
+<meta name="theme-color" content="#2A3BD6">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F5E9; --card:#FFFFFF; --ink:#14181F; --muted:#5C6470; --line:#D9DFCB;
+  --accent:#2A3BD6; --accent-ink:#FFFFFF; --mark:#FFD23F; --danger:#C0392B;
+  --font:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151B; --card:#1A2029; --ink:#EEF1E6; --muted:#98A2B0; --line:#2B3340;
+    --accent:#8E9BFF; --accent-ink:#0E1220; --danger:#FF8A7A;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  font-size:17px;line-height:1.35;min-height:100vh;
+}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+/* Cabecera */
+header{padding:calc(env(safe-area-inset-top) + 22px) 0 14px}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:var(--muted);font-size:15px}
+.bar{height:10px;border-radius:99px;background:var(--line);margin-top:14px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s ease}
+.actions{display:flex;gap:10px;margin-top:16px}
+.btn{
+  border:2px solid var(--ink);background:transparent;border-radius:12px;
+  padding:10px 14px;font-weight:700;font-size:15px;min-height:44px;
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);flex:1}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* Lista */
+main{padding-bottom:230px}
+.grp{
+  display:flex;align-items:center;gap:8px;margin:22px 0 6px;
+  font-size:15px;font-weight:700;color:var(--muted);
+}
+.grp i{width:12px;height:12px;border-radius:50%;flex:none}
+.grp .n{margin-left:auto;font-weight:500}
+.grp .clear{
+  margin-left:auto;border:0;background:none;color:var(--accent);font-weight:700;
+  font-size:15px;padding:6px 0 6px 10px;min-height:40px;
+}
+ul{list-style:none;margin:0;padding:0}
+.item{
+  display:flex;align-items:stretch;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;margin-bottom:8px;
+}
+.row{
+  flex:1;display:flex;align-items:center;gap:12px;text-align:left;
+  background:none;border:0;padding:12px 4px 12px 14px;min-height:56px;min-width:0;
+}
+.box{
+  width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);flex:none;
+  display:grid;place-items:center;transition:background .15s,border-color .15s;
+}
+.box svg{width:14px;height:14px;opacity:0;transition:opacity .15s}
+.txt{display:flex;flex-direction:column;min-width:0}
+.nm{font-weight:700;overflow-wrap:anywhere}
+.qty{font-size:14px;color:var(--muted)}
+.item.done .box{background:var(--accent);border-color:var(--accent)}
+.item.done .box svg{opacity:1;stroke:var(--accent-ink)}
+.item.done .nm{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted);font-weight:500}
+.del{
+  width:52px;flex:none;border:0;background:none;color:var(--muted);font-size:24px;
+  border-radius:0 14px 14px 0;
+}
+.del:hover{color:var(--danger)}
+.empty{
+  margin:40px 0;padding:28px 20px;text-align:center;border:2px dashed var(--line);
+  border-radius:18px;color:var(--muted);
+}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+
+/* Agregar */
+.composer{
+  position:fixed;left:0;right:0;bottom:0;background:var(--bg);
+  border-top:1px solid var(--line);
+  padding:12px 0 calc(env(safe-area-inset-bottom) + 12px);
+}
+form{display:grid;grid-template-columns:1fr 92px 52px;gap:8px}
+input[type=text]{
+  font:inherit;font-size:17px;min-height:50px;width:100%;
+  border:2px solid var(--ink);border-radius:12px;padding:0 12px;
+  background:var(--card);color:var(--ink);
+}
+input::placeholder{color:var(--muted)}
+.add{
+  border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);
+  font-size:30px;font-weight:700;line-height:1;
+}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;display:flex;align-items:center;gap:7px;border:2px solid var(--line);
+  background:var(--card);border-radius:99px;padding:7px 12px;font-size:14px;font-weight:700;
+  min-height:38px;
+}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip[aria-checked="true"]{border-color:var(--ink);background:var(--mark);color:#14181F}
+
+/* Aviso */
+.toast{
+  position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(env(safe-area-inset-bottom) + 150px);
+  background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;
+  display:flex;align-items:center;gap:14px;font-size:15px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);z-index:5;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{background:none;border:0;color:var(--mark);font-weight:800;padding:6px 0}
+@media (prefers-color-scheme:dark){.toast button{color:var(--accent)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Lista de compras</h1>
+    <p class="sub" id="sub">Tu lista está vacía</p>
+    <div class="bar" role="progressbar" aria-label="Avance de la compra" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i></div>
+    <div class="actions">
+      <button class="btn primary" id="share" type="button">Enviar por WhatsApp</button>
+      <button class="btn" id="copy" type="button">Copiar</button>
+    </div>
+  </header>
+  <main id="list" aria-live="polite"></main>
+</div>
+
+<div class="composer">
+  <div class="wrap">
+    <form id="form" autocomplete="off">
+      <input type="text" id="name" placeholder="Producto" aria-label="Producto" maxlength="80" enterkeyhint="done">
+      <input type="text" id="qty" placeholder="Cant." aria-label="Cantidad (opcional)" maxlength="20">
+      <button class="add" type="submit" aria-label="Agregar a la lista">+</button>
+    </form>
+    <div class="chips" id="chips" role="radiogroup" aria-label="Categoría"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastBtn">Deshacer</button></div>
+
+<script>
+(function(){
+  var KEY = 'lista-compras-v1';
+  var CATS = [
+    {id:'frutas',    name:'Frutas y verduras', color:'#3FA34D'},
+    {id:'carnes',    name:'Carnes y pescado',  color:'#E2574C'},
+    {id:'lacteos',   name:'Lácteos y huevos',  color:'#4AA8E0'},
+    {id:'abarrotes', name:'Abarrotes',         color:'#E0A02A'},
+    {id:'limpieza',  name:'Limpieza y hogar',  color:'#8A5BD0'},
+    {id:'otros',     name:'Otros',             color:'#7A8594'}
+  ];
+  var state = {items:[], cat:'abarrotes'};
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var s = JSON.parse(raw);
+        if(s && Array.isArray(s.items)){ state.items = s.items; if(s.cat) state.cat = s.cat; }
+      }
+    }catch(e){}
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function catOf(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i]; return CATS[CATS.length-1]; }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text!=null) n.textContent = text;
+    return n;
+  }
+  function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(10); }catch(e){} }
+
+  var listEl = document.getElementById('list');
+  var subEl = document.getElementById('sub');
+  var fillEl = document.getElementById('fill');
+  var barEl = document.getElementById('bar');
+  var shareBtn = document.getElementById('share');
+  var copyBtn = document.getElementById('copy');
+  var nameEl = document.getElementById('name');
+  var qtyEl = document.getElementById('qty');
+  var chipsEl = document.getElementById('chips');
+
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function itemNode(it){
+    var li = el('li', 'item' + (it.done ? ' done' : ''));
+    var row = el('button', 'row');
+    row.type = 'button';
+    row.setAttribute('aria-pressed', it.done ? 'true' : 'false');
+    var box = el('span', 'box'); box.innerHTML = CHECK;
+    var txt = el('span', 'txt');
+    txt.appendChild(el('span', 'nm', it.name));
+    if(it.qty) txt.appendChild(el('span', 'qty', it.qty));
+    row.appendChild(box); row.appendChild(txt);
+    row.addEventListener('click', function(){ toggle(it.id); });
+    var del = el('button', 'del', '\u00D7');
+    del.type = 'button';
+    del.setAttribute('aria-label', 'Quitar ' + it.name);
+    del.addEventListener('click', function(){ remove(it.id); });
+    li.appendChild(row); li.appendChild(del);
+    return li;
+  }
+
+  function render(){
+    var pending = state.items.filter(function(i){ return !i.done; });
+    var done = state.items.filter(function(i){ return i.done; });
+    var total = state.items.length;
+
+    listEl.textContent = '';
+
+    if(total === 0){
+      var e = el('div', 'empty');
+      e.appendChild(el('b', null, 'Tu lista está vacía'));
+      e.appendChild(el('span', null, 'Escribe lo primero que necesitas en el campo de abajo.'));
+      listEl.appendChild(e);
+    }
+
+    CATS.forEach(function(c){
+      var group = pending.filter(function(i){ return i.cat === c.id; });
+      if(!group.length) return;
+      var h = el('h2', 'grp');
+      var dot = el('i'); dot.style.background = c.color;
+      h.appendChild(dot); h.appendChild(document.createTextNode(c.name));
+      h.appendChild(el('span', 'n', String(group.length)));
+      listEl.appendChild(h);
+      var ul = el('ul');
+      group.forEach(function(i){ ul.appendChild(itemNode(i)); });
+      listEl.appendChild(ul);
+    });
+
+    if(done.length){
+      var h2 = el('h2', 'grp');
+      h2.appendChild(document.createTextNode('En el carrito (' + done.length + ')'));
+      var clr = el('button', 'clear', 'Vaciar carrito');
+      clr.type = 'button';
+      clr.addEventListener('click', clearDone);
+      h2.appendChild(clr);
+      listEl.appendChild(h2);
+      var ul2 = el('ul');
+      done.forEach(function(i){ ul2.appendChild(itemNode(i)); });
+      listEl.appendChild(ul2);
+    }
+
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    fillEl.style.width = pct + '%';
+    barEl.setAttribute('aria-valuenow', String(pct));
+    if(!total) subEl.textContent = 'Tu lista está vacía';
+    else if(!pending.length) subEl.textContent = 'Todo en el carrito. Lista completa.';
+    else subEl.textContent = done.length + ' de ' + total + ' en el carrito \u00B7 faltan ' + pending.length;
+
+    shareBtn.disabled = copyBtn.disabled = pending.length === 0;
+  }
+
+  function renderChips(){
+    chipsEl.textContent = '';
+    CATS.forEach(function(c){
+      var b = el('button', 'chip');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', state.cat === c.id ? 'true' : 'false');
+      var d = el('i'); d.style.background = c.color;
+      b.appendChild(d); b.appendChild(document.createTextNode(c.name));
+      b.addEventListener('click', function(){ state.cat = c.id; save(); renderChips(); });
+      chipsEl.appendChild(b);
+    });
+  }
+
+  function toggle(id){
+    state.items.forEach(function(i){ if(i.id === id) i.done = !i.done; });
+    buzz(); save(); render();
+  }
+
+  function remove(id){
+    var idx = -1, removed = null;
+    state.items.forEach(function(i, n){ if(i.id === id){ idx = n; removed = i; } });
+    if(idx < 0) return;
+    state.items.splice(idx, 1);
+    save(); render();
+    showToast('Quitaste "' + removed.name + '"', function(){
+      state.items.splice(Math.min(idx, state.items.length), 0, removed);
+      save(); render();
+    });
+  }
+
+  function clearDone(){
+    var removed = state.items.filter(function(i){ return i.done; });
+    if(!removed.length) return;
+    state.items = state.items.filter(function(i){ return !i.done; });
+    save(); render();
+    showToast('Vaciaste ' + removed.length + (removed.length === 1 ? ' producto' : ' productos'), function(){
+      state.items = state.items.concat(removed);
+      save(); render();
+    });
+  }
+
+  function addItem(e){
+    e.preventDefault();
+    var name = nameEl.value.trim();
+    if(!name){ nameEl.focus(); return; }
+    state.items.push({id: uid(), name: name, qty: qtyEl.value.trim(), cat: state.cat, done: false});
+    nameEl.value = ''; qtyEl.value = '';
+    save(); render(); nameEl.focus();
+  }
+
+  function listText(){
+    var lines = ['\uD83D\uDED2 Lista de compras', ''];
+    CATS.forEach(function(c){
+      var g = state.items.filter(function(i){ return !i.done && i.cat === c.id; });
+      if(!g.length) return;
+      lines.push('*' + c.name + '*');
+      g.forEach(function(i){ lines.push('- ' + i.name + (i.qty ? ' (' + i.qty + ')' : '')); });
+      lines.push('');
+    });
+    return lines.join('\n').trim();
+  }
+
+  function share(){
+    var url = 'https://wa.me/?text=' + encodeURIComponent(listText());
+    var w = null;
+    try{ w = window.open(url, '_blank'); }catch(e){}
+    if(!w) copy();
+  }
+
+  function copy(){
+    var t = listText();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta);
+      showToast(ok ? 'Lista copiada' : 'No se pudo copiar');
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ showToast('Lista copiada'); }, fallback);
+    }else{ fallback(); }
+  }
+
+  var toastEl = document.getElementById('toast');
+  var toastMsg = document.getElementById('toastMsg');
+  var toastBtn = document.getElementById('toastBtn');
+  var toastTimer = null, toastAction = null;
+  function showToast(msg, action){
+    toastMsg.textContent = msg;
+    toastAction = action || null;
+    toastBtn.style.display = action ? '' : 'none';
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); toastAction = null; }, action ? 5000 : 2200);
+  }
+  toastBtn.addEventListener('click', function(){
+    var a = toastAction;
+    toastEl.classList.remove('show'); toastAction = null;
+    if(a) a();
+  });
+
+  document.getElementById('form').addEventListener('submit', addItem);
+  shareBtn.addEventListener('click', share);
+  copyBtn.addEventListener('click', copy);
+
+  load(); renderChips(); render();
+
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load', function(){
+      try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+    });
+  }
+})();
+</script>
+</body>
+</html>
